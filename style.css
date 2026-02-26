@@ -1,3 +1,291 @@
+/* --- Horn√Ω riadok s prep√≠naƒçmi mapy/VR --- */
+.map-controls-bar {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 48px;
+    margin-bottom: 24px;
+    z-index: 10;
+}
+/* --- Tlaƒçidlo sp√§≈• na dashboard --- */
+.btn-back-dashboard {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    z-index: 9999;
+    padding: 12px 24px;
+    background: #fff;
+    color: #1976d2;
+    border: 2px solid #1976d2;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.btn-back-dashboard:hover {
+    background: #1976d2;
+    color: #fff;
+}
+/* --- MAPOV√ù POHƒΩAD --- */
+.mapa-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.mapa-box {
+    width: 100%;
+    max-width: 900px;
+    height: 350px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    background: #f8fafb;
+}
+.panorama-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.panorama-box {
+    width: 100%;
+    max-width: 900px;
+    height: 350px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    background: #f8fafb;
+}
+.guide-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+#guideList {
+    width: 100%;
+    max-width: 900px;
+    height: 600px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+/* ========== DASHBOARD: MOJE TRASY ========== */
+#dashboardContainer {
+    width: 100vw;
+    min-height: 100vh;
+    background: linear-gradient(120deg, #e3f2fd 0%, #fffde7 100%);
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Roboto', sans-serif;
+}
+
+#dashboardContainer h1 {
+    margin-top: 40px;
+    margin-bottom: 0;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #1565C0;
+    letter-spacing: 2px;
+    background: white;
+    padding: 18px 60px;
+    border-radius: 40px;
+    box-shadow: 0 4px 24px rgba(21,101,192,0.08);
+    position: relative;
+    z-index: 2;
+}
+
+.dashboard-sections {
+    width: 100%;
+    max-width: 1100px;
+    margin: 40px auto 0 auto;
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+}
+
+.dashboard-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 180px;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 2px 16px rgba(21,101,192,0.07);
+    padding: 30px 18px;
+}
+
+.dashboard-btn {
+    padding: 14px 0;
+    border: none;
+    background: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1565C0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.dashboard-btn.active, .dashboard-btn:hover {
+    background: #e3f2fd;
+    color: #0D47A1;
+}
+
+.dashboard-content {
+    flex: 1;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 4px 32px rgba(21,101,192,0.10);
+    padding: 80px 40px 40px 40px;
+    min-height: 600px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-section {
+    display: none;
+}
+.dashboard-section.visible {
+    display: block;
+}
+
+/* MOJE TRASY */
+.trasy-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin-top: 18px;
+}
+
+.trasa-card {
+    background: #f8fafc;
+    border-radius: 22px;
+    box-shadow: 0 2px 16px rgba(21,101,192,0.07);
+    display: flex;
+    flex-direction: row;
+    width: 370px;
+    min-height: 180px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+    border: 1.5px solid #e3e8f0;
+    position: relative;
+}
+.trasa-card:hover {
+    box-shadow: 0 8px 32px rgba(21,101,192,0.13);
+    border-color: #90caf9;
+}
+.trasa-imgbox {
+    flex-shrink: 0;
+    width: 130px;
+    height: 100%;
+    background: #e3e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.trasa-imgbox img, .trasa-img {
+    width: 120px;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px 0 0 18px;
+    background: #e3e8f0;
+}
+.trasa-info {
+    flex: 1;
+    padding: 18px 18px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.trasa-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #1565C0;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.trasa-desc {
+    font-size: 0.98rem;
+    color: #607d8b;
+    margin-bottom: 10px;
+}
+.trasa-stats {
+    font-size: 0.97rem;
+    color: #333;
+    margin-bottom: 10px;
+}
+.trasa-status {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 3px 13px;
+    border-radius: 12px;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.trasa-status-neabsolvovan√° {
+    background: #fffde7;
+    color: #fbc02d;
+    border: 1px solid #ffe082;
+}
+.trasa-status-prebieha {
+    background: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #90caf9;
+}
+.trasa-status-ukonƒçen√° {
+    background: #e8f5e9;
+    color: #388e3c;
+    border: 1px solid #a5d6a7;
+}
+.trasa-btn {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    background: #1565C0;
+    color: white;
+    margin-top: 8px;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(21,101,192,0.08);
+}
+.trasa-btn:hover {
+    background: #1976d2;
+}
+.trasa-btn-view {
+    background: #43a047;
+    color: #fff;
+}
+.trasa-btn-view:hover {
+    background: #388e3c;
+}
+@media (max-width: 1200px) {
+    .dashboard-sections { flex-direction: column; gap: 0; }
+    .dashboard-menu { flex-direction: row; min-width: 0; margin-bottom: 18px; }
+    .dashboard-btn { flex: 1; text-align: center; }
+    .dashboard-content { padding: 18px 8px; }
+    .trasy-list { justify-content: center; }
+}
+@media (max-width: 700px) {
+    #dashboardContainer h1 { font-size: 1.2rem; padding: 10px 18px; }
+    .dashboard-content { min-height: 0; }
+    .trasa-card { width: 98vw; min-width: 0; flex-direction: column; align-items: center; }
+    .trasa-imgbox, .trasa-img { width: 100vw; height: 120px; border-radius: 18px 18px 0 0; }
+    .trasa-info { padding: 12px; }
+}
 /* =========================================
    1. Z√ÅKLADN√â NASTAVENIA & MODERNE PREMENN√â - ZACHOVAN√â
    ========================================= */
@@ -98,7 +386,7 @@ h1 {
 
 .hidden { display: none !important; }
 
-/* Ì†ΩÌ¥• UPRAVEN√â: Pravidl√° pre pohlcuj√∫ci VR re≈æim */
+/* ÔøΩÔøΩÔøΩÔøΩÔøΩÔøΩ UPRAVEN√â: Pravidl√° pre pohlcuj√∫ci VR re≈æim */
 #panorama:fullscreen {
     width: 100vw !important;
     height: 100vh !important;
@@ -173,7 +461,7 @@ h3 {
 #calories { color: #FF5722; }
 #steps { color: var(--primary); }
 
-/* --- Ì†ΩÌ¥• ACHIEVEMENT BOX (Najbli≈æ≈°√≠ cieƒæ - Zelen√Ω bar) --- */
+/* --- ÔøΩÔøΩÔøΩÔøΩÔøΩÔøΩ ACHIEVEMENT BOX (Najbli≈æ≈°√≠ cieƒæ - Zelen√Ω bar) --- */
 .achievement-box { 
     background: #f8fafc; 
     padding: 18px; border-radius: 20px; 
@@ -247,14 +535,14 @@ h3 {
 .achievement-card.unlocked .ach-icon { background: #ffc107; color: white; }
 
 /* =========================================
-   7. NOTIFIK√ÅCIE (TOASTY) - Ì†ΩÌ¥• AKTUALIZOVAN√â
+   7. NOTIFIK√ÅCIE (TOASTY) - ÔøΩÔøΩÔøΩÔøΩÔøΩÔøΩ AKTUALIZOVAN√â
    ========================================= */
 #toast-container {
     position: absolute;
     top: 30px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 99999; /* Ì†ΩÌ¥• Zv√Ω≈°en√© na maximum kv√¥li Google Maps vrstv√°m */
+    z-index: 99999; /* ÔøΩÔøΩÔøΩÔøΩÔøΩÔøΩ Zv√Ω≈°en√© na maximum kv√¥li Google Maps vrstv√°m */
     pointer-events: none;
     display: flex;
     flex-direction: column;

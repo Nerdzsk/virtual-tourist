@@ -1,3 +1,138 @@
+// ========== DASHBOARD: MOJE TRASY ========== //
+// Pomocné: zoznam trás a ich metaúdaje (pridať obrázok podľa názvu)
+const ROUTE_META = [
+    {
+        id: 'bulikova_lada116',
+        name: 'Bulíkova 15 → Lada 116',
+        image: 'img/route_bulikova_lada116.jpg',
+        desc: 'Trasa z Petržalky na Ladu 116, ideálna na dlhšiu prechádzku mestom.'
+    },
+    {
+        id: 'bulikova_eurovea',
+        name: 'Bulíkova 15 → Eurovea',
+        image: 'img/route_bulikova_eurovea.jpg',
+        desc: 'Prechádzka z Petržalky do centra Bratislavy, zakončená pri Eurovei.'
+    },
+    {
+        id: 'grand_canyon',
+        name: 'Grand Canyon - Bright Angel Trail',
+        image: 'img/route_grand_canyon.jpg',
+        desc: 'Legendárna turistická trasa v Grand Canyone, USA.'
+    }
+];
+
+// Pomocná funkcia na načítanie štatistík trasy z Firebase
+function getRouteStatusAndStats(routeId, callback) {
+    database.ref('routes/' + routeId).once('value', (snap) => {
+        const d = snap.val() || {};
+        // Základné info: steps, maxTriggeredSteps, atď.
+        let steps = d.steps || 0;
+        let maxSteps = d.totalPositions || 0;
+        let finished = false;
+        if (maxSteps && steps >= maxSteps - 1) finished = true;
+        let status = 'neabsolvovaná';
+        if (steps > 0 && !finished) status = 'prebieha';
+        if (finished) status = 'ukončená';
+        callback({ steps, maxSteps, status });
+    });
+}
+
+// Funkcia na vykreslenie zoznamu trás do dashboardu
+function renderTrasyList() {
+    const listEl = document.getElementById('trasyList');
+    if (!listEl) return;
+    listEl.innerHTML = '<div style="color:#888;">Načítavam trasy...</div>';
+    let loaded = 0;
+    let htmls = [];
+    ROUTE_META.forEach((meta, idx) => {
+        getRouteStatusAndStats(meta.id, (stats) => {
+            loaded++;
+            let img = `<img src='${meta.image}' alt='${meta.name}' class='trasa-img' onerror="this.src='img/route_default.jpg'">`;
+            let stavBadge = `<span class='trasa-status trasa-status-${stats.status}'>${stats.status}</span>`;
+            let staty = `<div class='trasa-stats'>Kroky: <b>${stats.steps}</b> / ${stats.maxSteps || '?'}</div>`;
+            let btnText = stats.status === 'ukončená' ? 'Zobraziť' : (stats.status === 'prebieha' ? 'Pokračovať' : 'Začať');
+            let btnClass = stats.status === 'ukončená' ? 'trasa-btn-view' : 'trasa-btn-start';
+            let btn = `<button class='trasa-btn ${btnClass}' data-route='${meta.id}'>${btnText}</button>`;
+            htmls[idx] = `<div class='trasa-card'>
+                <div class='trasa-imgbox'>${img}</div>
+                <div class='trasa-info'>
+                    <div class='trasa-title'>${meta.name} ${stavBadge}</div>
+                    <div class='trasa-desc'>${meta.desc}</div>
+                    ${staty}
+                    ${btn}
+                </div>
+            </div>`;
+            if (loaded === ROUTE_META.length) {
+                listEl.innerHTML = htmls.join('');
+                // Pridať event listenery na tlačidlá
+                document.querySelectorAll('.trasa-btn').forEach(btn => {
+                    btn.onclick = (e) => {
+                        const rid = btn.getAttribute('data-route');
+                        localStorage.setItem('currentRouteId', rid);
+                        database.ref('currentRouteId').set(rid).then(() => {
+                            window.location.reload();
+                        });
+                    };
+                });
+            }
+        });
+    });
+}
+
+// Pri načítaní stránky zobraz dashboard alebo mapu podľa toho, či je vybraná trasa
+window.addEventListener('DOMContentLoaded', () => {
+    const dash = document.getElementById('dashboardContainer');
+    const maps = document.getElementById('mapsContainer');
+    let showDashboard = true;
+    try {
+        const rid = localStorage.getItem('currentRouteId');
+        if (rid && maps) {
+            showDashboard = false;
+        }
+    } catch (e) {}
+    if (showDashboard && dash) {
+        renderTrasyList();
+        if (maps) maps.style.display = 'none';
+        dash.style.display = 'block';
+    } else if (maps) {
+        if (dash) dash.style.display = 'none';
+        maps.style.display = 'block';
+        // Pridať listener na tlačidlo späť na dashboard
+        const btnBack = document.getElementById('btnBackToDashboard');
+        if (btnBack) {
+            btnBack.onclick = () => {
+                localStorage.removeItem('currentRouteId');
+                window.location.reload();
+            };
+        }
+
+        // Po načítaní mapového pohľadu nastav predvolené sekcie
+        const divPanorama = document.getElementById('panorama');
+        const divMap = document.getElementById('map');
+        const statsPanel = document.getElementById('statsPanel');
+        const guidePanel = document.getElementById('guidePanel');
+        if (divPanorama) {
+            divPanorama.classList.remove('hidden');
+            divPanorama.classList.add('visible');
+        }
+        if (divMap) {
+            divMap.classList.add('hidden');
+            divMap.classList.remove('visible');
+        }
+        if (statsPanel) {
+            statsPanel.classList.remove('hidden');
+            statsPanel.classList.add('visible');
+        }
+        if (guidePanel) {
+            guidePanel.classList.remove('hidden');
+            guidePanel.classList.add('visible');
+        }
+        // Aktualizuj layout
+        if (typeof updateLayout === 'function') updateLayout();
+    }
+});
+
+// Štýly pre dashboard (pridať do style.css podľa potreby)
 // ====== REVERSE GEOCODING: Získanie adresy podľa pozície (len pri zmene km) ======
 let lastAddressKm = null;
 let lastAddressText = 'Načítavam...';
@@ -413,7 +548,15 @@ if (btnExitVR) {
     btnExitVR.addEventListener('click', () => {
         if (document.exitFullscreen) { document.exitFullscreen(); }
         else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+        // Po ukončení VR zobraz štatistiky
+        const statsPanel = document.getElementById('statsPanel');
+        if (statsPanel) {
+            statsPanel.classList.remove('hidden');
+            statsPanel.classList.add('visible');
+        }
     });
+// Skryť štatistiky pri vstupe do VR
+// (HTML štatistiky zostávajú stále viditeľné, žiadne skrývanie pri vstupe do VR)
 }
 
 // PRIDANÉ LISTENERY PRE TLAČIDLÁ (ZACHOVANÉ)
@@ -532,14 +675,37 @@ function loadRoute(id) {
 }
 
 function renderGuideList() {
+    if (!statsEl.guideList) {
+        console.warn('guideList element not found, skipping renderGuideList.');
+        return;
+    }
     statsEl.guideList.innerHTML = "";
-    if (!currentRoutePois || currentRoutePois.length === 0) { statsEl.guideList.innerHTML = "<div style='color:#777; font-style:italic; padding:10px;'>Hľadám sprievodcu vo Firebase...</div>"; return; }
+    if (!currentRoutePois || currentRoutePois.length === 0) {
+        statsEl.guideList.innerHTML = "<div style='color:#777; font-style:italic; padding:10px;'>Hľadám sprievodcu vo Firebase...</div>";
+        return;
+    }
+    // Vyrenderuj všetky body
     currentRoutePois.forEach(poi => {
-        const item = document.createElement('div'); item.className = 'poi-item locked'; const targetSteps = poi.requiredSteps; item.dataset.steps = targetSteps; const iconName = POI_ICONS[poi.category] || "place"; const xpReward = poi.xpReward || calculatePoiXpReward(targetSteps);
+        const item = document.createElement('div');
+        item.className = 'poi-item locked';
+        const targetSteps = poi.requiredSteps;
+        item.dataset.steps = targetSteps;
+        const iconName = POI_ICONS[poi.category] || "place";
+        const xpReward = poi.xpReward || calculatePoiXpReward(targetSteps);
         item.innerHTML = `<div style="min-width:45px; display:flex; align-items:center; justify-content:center;"><i class="material-icons" style="color:var(--primary)">${iconName}</i></div><div class="poi-content" style="flex:1"><div class="poi-title" style="font-weight:700;">${poi.title}</div><div class="poi-desc-preview" style="font-size:12px; color:#666; margin:4px 0;">${poi.text}</div><div class="poi-info" style="font-size:11px; font-weight:600; display:flex; gap:10px;"><span>Cieľ: ${formatNum(targetSteps)} kr.</span><span id="rem-${targetSteps}"></span><span style="color:#4CAF50;">+${xpReward} XP</span></div></div><button class="play-btn" style="border:none; background:var(--primary); color:white; width:35px; height:35px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;"><i class="material-icons" style="font-size:18px;">volume_up</i></button>`;
         item.querySelector('.play-btn').addEventListener('click', (e) => { e.stopPropagation(); speakText(poi.text); });
         statsEl.guideList.appendChild(item);
     });
+    // Po vyrenderovaní zascrolluj na najbližší nesplnený bod len v rámci guideList
+    setTimeout(() => {
+        const firstLocked = statsEl.guideList.querySelector('.poi-item.locked');
+        if (firstLocked && statsEl.guideList) {
+            const listRect = statsEl.guideList.getBoundingClientRect();
+            const itemRect = firstLocked.getBoundingClientRect();
+            // Posuň scroll guideList tak, aby bol prvok v strede kontajnera
+            statsEl.guideList.scrollTop += (itemRect.top - listRect.top) - (listRect.height/2) + (itemRect.height/2);
+        }
+    }, 0);
 }
 
 function showPoiToast(poi) {
@@ -777,6 +943,10 @@ function updateVrNextPoi(steps, container) {
 }
 
 function updateGuideLocking(currentSteps) { 
+    if (!statsEl.guideList) {
+        console.warn('guideList element not found, skipping updateGuideLocking.');
+        return;
+    }
     const items = statsEl.guideList.querySelectorAll('.poi-item');
     items.forEach(item => { const targetSteps = parseInt(item.dataset.steps); const remEl = item.querySelector(`#rem-${targetSteps}`); if (currentSteps >= targetSteps || maxTriggeredSteps >= targetSteps) { item.classList.remove('locked'); item.classList.add('unlocked'); if(remEl) remEl.innerText = ""; } else { if(remEl) remEl.innerText = `(-${formatNum(targetSteps - currentSteps)})`; } });
 }
@@ -880,6 +1050,10 @@ function moveVirtualPlayer(idx, steps) {
 
 function initMaps(routeId) {
     if(!routePoints.length || !window.google) return;
+    if(!divMap) {
+        console.warn('divMap element not found, skipping map initialization.');
+        return;
+    }
     const start = { lat: routePoints[0].lat, lng: routePoints[0].lng };
     
     // Výpočet celkovej vzdialenosti (Celkom km)
